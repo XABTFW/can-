@@ -1,0 +1,30 @@
+启用网络后，还需要配置网络协议类型
+make px4_fmu-v6c_default menuconfig
+进入 Networking Support -> 启用 Networking support
+进入 Networking Support -> CAN socket support -> 启用
+用方向键选择 Networking Support
+按回车进入
+按 Y 键启用 Networking support（会出现 [*] 标记）
+再次按回车进入 Networking Support 子菜单
+找到 CAN socket support 并按 Y 启用
+找到 Socket options 并按 Y 启用
+进入 Networking Support
+找到 Internet Protocol Selection 或 IPv4
+启用 IPv4
+Networking Support -> [*] Networking support
+Networking Support -> [*] Socket support
+Networking Support -> [*] Raw socket support
+按 Esc 返回到 Network Protocols 菜单
+找到 UDP Networking 这一项启动
+
+确保 UDP Networking 被启用（有 [*] 标记）
+System Type -> STM32H7 Peripheral Selection
+找到 FDCAN1 并确保已启用 [*]
+
+进入 System Type -> STM32H7 FDCAN Configuration
+启用 FDCAN character driver 或相关选项
+
+
+Application Configuration -> Network Utilities
+启用 Network initialization Network initialization thread
+

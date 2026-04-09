@@ -1,0 +1,15 @@
+can_test_link路径
+PX4_Swarm/src/drivers
+
+damiao路径
+PX4_Swarm/src/drivers/imu
+
+dj_mk路径
+PX4_Swarm/src/drivers/actuators
+
+fmu-6c路径
+PX4_Swarm/boards/px4
+
+nuttx路径
+PX4_Swarm/platforms
+在nuttx中将飞控can1口设置了和imu相同的波特率，can2口设置了和舵机相同的波特率

@@ -1,0 +1,86 @@
+查看这些接口的状态：
+
+cat /proc/net/can0
+cat /proc/net/can1
+
+# 启动驱动
+dm_imu_l1 start -i 0x01 -m 0x11
+能看到第3个instance
+# 查看传感器数据
+listener sensor_accel
+# 查看加速度计
+listener sensor_accel
+
+# 查看陀螺仪
+listener sensor_gyro
+
+# 查看姿态
+listener vehicle_attitude
+
+listener vehicle_imu
+		
+
+listener sensor_selection
+
+
+
+# 1. 启动DM-IMU
+dm_imu_l1 start -i 0x01 -m 0x11
+
+# 2. 设置优先级
+param set CAL_ACC1_PRIO 100
+param set CAL_GYRO1_PRIO 100
+
+# 3. 保存并重启
+param save
+reboot
+
+
+
+
+# 禁用板载IMU
+bmi055_accel stop
+bmi055_gyro stop
+icm42688p stop
+
+# 然后启动DM-IMU
+dm_imu_l1 start -i 0x01 -m 0x11
+
+
+sensors status
+listener vehicle_imu
+listener sensor_selection
+
+
+STM32H7 的 FDCAN硬件有 128 个标准 ID过滤器元素，存在 Message RAM 里。NuttX 的 fdcan_initialize 配置了 SIDFC 寄存器告诉硬件"有 128 个过滤器"，但从来没清零过这块内存。Message RAM 在复位时不会自动清零，所以里面残留的随机/旧数据会被 FDCAN 硬件当作有效的过滤规则。
+如果某个残留的过滤器元素恰好是SFEC=011（拒绝匹配帧）+ 某个覆盖 0x01/0x11 的 ID 范围，这些帧就会在硬件层被直接丢弃，你的软件层根本看不到。而 0x7FF（全1）恰好不在那个随机范围内所以能收到。收到几帧 0x7FF后再连 IMU 能工作，可能是因为重新触发了某些内部状态变化。
+修改在 stm32_fdcan_sock.c:2186-2212，在配置 SIDFC/XIDFC之后、使用 Message RAM之前，把标准 ID 和扩展 ID 的过滤器区域全部清零（SFEC=0 = disabled）。这样所有帧都变成"non-matching"，由 GFC 寄存器的 ANFS=00 规则接收到 FIFO0
+
+
+丢包统计
+dm_imu_l1 stats         # 查看统计
+
+   # 重置统计
+# 启动驱动（默认只请求加速度计和陀螺仪）
+dm_imu_l1 start
+
+# 查看状态
+dm_imu_l1 status
+
+# 启用欧拉角数据请求
+dm_imu_l1 enable_euler
+
+# 启用四元数数据请求
+dm_imu_l1 enable_quat
+
+# 禁用欧拉角数据请求
+dm_imu_l1 disable_euler
+
+# 禁用四元数数据请求
+dm_imu_l1 disable_quat
+
+# 查看统计信息（包括丢包率）
+dm_imu_l1 stats
+
+dm_imu_l1 show_attitude
+

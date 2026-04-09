@@ -1,0 +1,57 @@
+# 1. 启动驱动（默认 can1 = 硬件CAN2口）
+dj_mk start
+
+# 指定CAN口启动（如果要用CAN1口）
+dj_mk start -d can0
+
+# 2. 驱动舵机转动
+# PWM 方式（1000~2000，1500为中位）
+dj_mk pwm 1000    # 最小位置
+dj_mk pwm 1500    # 中间位置
+dj_mk pwm 2000    # 最大位置
+
+# 直接设置位置方式（0~32767，8192为中位）
+dj_mk set 0           # 最小位置
+dj_mk set 8192        # 中间位置
+dj_mk set 16383       # 最大位置（0x3FFF）
+dj_mk set 8192 512    # 中位，速度512（默认速度256）
+
+# 3. 停止舵机（回中位）
+dj_mk pwm 1500
+# 或
+dj_mk set 8192
+
+# 4. 停止驱动
+dj_mk stop
+
+dj_mk query_pid
+
+
+
+# 启动持续查询模式（每秒发送一次查询）
+dj_mk query_continuous
+
+# 然后持续查看日志，应该能看到查询和回复
+dmesg -w
+
+# 停止持续查询
+dj_mk query_stop
+
+
+dj_mk listen 10 - 监听 CAN 总线 10 秒，看看是否有任何帧
+dj_mk diag - 查看 FDCAN2 硬件寄存器状态
+dj_mk query_continuous - 继续发送查询（现在会显示发送的 ID）
+
+
+dj_mk stats
+dj_mk stats
+
+
+
+00 或 01：控制位置与速度（你最常用的“动词”）。
+
+02：读取状态/位置（只读不写，查询当前在哪）。
+
+03：设置电流阈值（修改力气上限）。
+
+04：读取电流（查询现在用了多大力）。
